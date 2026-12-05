@@ -24,7 +24,8 @@ jobs:
       matrix:
         include:
           - { os: macos-latest,   name: macOS }
-          - { os: ubuntu-latest,  name: Linux }
+          # the end-to-end tests run in an Ubuntu 24.04 guest, which can't load binaries built on a newer Ubuntu
+          - { os: ubuntu-24.04,   name: Linux }
           - { os: windows-latest, name: Windows }
 
     steps:

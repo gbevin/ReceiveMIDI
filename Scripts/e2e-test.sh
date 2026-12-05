@@ -91,6 +91,19 @@ start_background() {
     return 1
 }
 
+# a new virtual port can take longer than a fixed wait to be listed on a slow
+# runner, so wait until sendmidi lists it, for up to 10 seconds
+wait_until_listed() {
+    local attempt
+    for attempt in $(seq 1 20); do
+        if "$SENDMIDI" list | tr -d '\r' | grep -qxF "$1"; then
+            return 0
+        fi
+        sleep 0.5
+    done
+    return 1
+}
+
 stop_receiver() {
     if [ -n "$receiver_pid" ]; then
         kill "$receiver_pid" 2>/dev/null
@@ -402,7 +415,7 @@ if virtual_ports; then
     name="E2E receivemidi mpe $$ $RANDOM"
     start_background "$WORK/mpe-responder.txt" "$RECEIVEMIDI" mpp "$name" 2 3 mcr 1 mpb 1 mcp 2 m3d 1
     responder=$started_pid
-    sleep 2
+    wait_until_listed "$name"
     "$SENDMIDI" dev "$name" mpp "$name" 2 3 > "$WORK/mpe-initiator.txt" 2>&1
     sleep 1
     kill $responder 2>/dev/null
